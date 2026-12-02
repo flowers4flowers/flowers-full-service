@@ -4,6 +4,17 @@ import { cleanEmailBody } from "../cc-attio/email-cleaner";
 import { ExtractedDealData, extractDealData } from "../cc-attio/deal-extractor";
 import { extractValidParticipants } from "../cc-attio/participant-utils";
 import { syncDealToAttio } from "../cc-attio/attio-sync";
+import {
+  DECK_OPENED_EVENT,
+  DECK_NOTIFY_WINDOW,
+  DECK_UNLOCK_FAILED_EVENT,
+  DECK_FAILED_NOTIFY_WINDOW,
+} from "../deckNotify";
+import {
+  buildDeckOpenedMessage,
+  buildDeckUnlockFailedMessage,
+  postToSlackWebhook,
+} from "../slack/deckOpenedMessage";
 
 export const processEmailThread = inngest.createFunction(
   {
@@ -177,5 +188,64 @@ export const processEmailThread = inngest.createFunction(
     });
 
     return { success: true, attioDealId: attioResult.attioDealId };
+  },
+);
+
+export const sendDeckOpenedSlack = inngest.createFunction(
+  {
+    id: "send-deck-opened-slack",
+    name: "Send Deck Opened Slack",
+    retries: 3,
+    rateLimit: {
+      limit: 1,
+      period: DECK_NOTIFY_WINDOW,
+      key: "event.data.rateKey",
+    },
+  },
+  { event: DECK_OPENED_EVENT },
+  async ({ event, step }) => {
+    const webhookUrl = process.env.SLACK_WEBHOOK_URL_DECKS;
+
+    if (!webhookUrl) {
+      console.warn("SLACK_WEBHOOK_URL_DECKS is not set; skipping deck opened Slack");
+      return { skipped: "no_webhook" };
+    }
+
+    await step.run("post-to-slack", async () => {
+      await postToSlackWebhook(webhookUrl, buildDeckOpenedMessage(event.data));
+    });
+
+    return { sent: true };
+  },
+);
+
+export const sendDeckUnlockFailedSlack = inngest.createFunction(
+  {
+    id: "send-deck-unlock-failed-slack",
+    name: "Send Deck Unlock Failed Slack",
+    retries: 3,
+    rateLimit: {
+      limit: 1,
+      period: DECK_FAILED_NOTIFY_WINDOW,
+      key: "event.data.token",
+    },
+  },
+  { event: DECK_UNLOCK_FAILED_EVENT },
+  async ({ event, step }) => {
+    const webhookUrl = process.env.SLACK_WEBHOOK_URL_DECKS;
+
+    if (!webhookUrl) {
+      console.warn("SLACK_WEBHOOK_URL_DECKS is not set; skipping deck unlock failed Slack");
+      return { skipped: "no_webhook" };
+    }
+
+    await step.run("post-to-slack", async () => {
+      await postToSlackWebhook(
+        webhookUrl,
+        buildDeckUnlockFailedMessage(event.data),
+      );
+    });
+
+    return { sent: true };
   },
 );

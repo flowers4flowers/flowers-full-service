@@ -68,6 +68,8 @@ export async function getDeckSecret(token) {
   const data = await kirbyFetch({
     query: `site.page("page://${id}")`,
     select: {
+      title: true,
+      client: "page.client.value",
       password: "page.password.value",
       parentSlug: "page.parent.slug",
       expiry: "page.expiry.toDate('Y-m-d')",
@@ -81,6 +83,8 @@ export async function getDeckSecret(token) {
   }
 
   return {
+    title: result.title || "",
+    client: result.client || "",
     password: result.password || "",
     expiry: result.expiry || null,
   };

@@ -3,6 +3,7 @@
 import { notFound } from "next/navigation";
 import nextDynamic from "next/dynamic";
 import { resolveDeckAccess } from "../../../../utility/deckAccess";
+import { notifyDeckOpened } from "../../../../utility/deckNotify";
 import PasswordGate from "./PasswordGate";
 import DeckEmbed from "../../../../components/DeckEmbed";
 import DeckSessionWatcher from "../../../../components/DeckSessionWatcher";
@@ -26,7 +27,8 @@ export function generateMetadata() {
 }
 
 export default async function Page({ params }) {
-  const { status, meta, role, company } = await resolveDeckAccess(params.token);
+  const { status, meta, role, company, sessionIssuedAt } =
+    await resolveDeckAccess(params.token);
 
   if (status === "notfound") {
     notFound();
@@ -49,6 +51,17 @@ export default async function Page({ params }) {
         type={meta.contentType}
       />
     );
+  }
+
+  if (role === "client" && typeof sessionIssuedAt === "number") {
+    await notifyDeckOpened({
+      token: params.token,
+      title: meta.title,
+      client: meta.client,
+      company,
+      kind: "return",
+      sessionIssuedAt,
+    });
   }
 
   if (meta.contentType === "figma" && meta.figmaUrl) {
