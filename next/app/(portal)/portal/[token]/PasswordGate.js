@@ -120,7 +120,7 @@ export default function PasswordGate({ token, deckTitle, client, type }) {
           type="text"
           value={company}
           onChange={(event) => setCompany(event.target.value)}
-          placeholder="e.g. Acme Studio"
+          placeholder={client ? `e.g. ${client}` : "e.g. Acme Studio"}
           className="border border-cream bg-transparent px-3 py-2 font-secondary text-md"
           autoComplete="organization"
           autoCapitalize="words"
