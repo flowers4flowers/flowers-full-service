@@ -55,12 +55,19 @@ export function normalizeCompany(company, role) {
   return trimmed.slice(0, 100);
 }
 
-export async function signDeckToken(deckId, passwordHash, role, company, expiresAt) {
+export async function signDeckToken(
+  deckId,
+  passwordHash,
+  role,
+  company,
+  expiresAt,
+  issuedAt
+) {
   const exp = Math.floor(expiresAt.getTime() / 1000);
 
   return new SignJWT({ deckId, passwordHash, role, company })
     .setProtectedHeader({ alg: "HS256" })
-    .setIssuedAt()
+    .setIssuedAt(typeof issuedAt === "number" ? issuedAt : undefined)
     .setExpirationTime(exp)
     .sign(getSecretKey());
 }

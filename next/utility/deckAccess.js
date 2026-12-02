@@ -12,11 +12,23 @@ export async function resolveDeckAccess(token) {
   const meta = await getDeckForRender(token);
 
   if (!meta) {
-    return { status: "notfound", meta: null, role: null, company: null };
+    return {
+      status: "notfound",
+      meta: null,
+      role: null,
+      company: null,
+      sessionIssuedAt: null,
+    };
   }
 
   if (meta.expiry && new Date(meta.expiry) < new Date()) {
-    return { status: "expired", meta, role: null, company: null };
+    return {
+      status: "expired",
+      meta,
+      role: null,
+      company: null,
+      sessionIssuedAt: null,
+    };
   }
 
   const cookieValue = cookies().get(DECK_SESSION_COOKIE)?.value;
@@ -40,5 +52,7 @@ export async function resolveDeckAccess(token) {
     meta,
     role: unlocked ? payload.role : null,
     company: unlocked ? company : null,
+    sessionIssuedAt:
+      unlocked && typeof payload.iat === "number" ? payload.iat : null,
   };
 }

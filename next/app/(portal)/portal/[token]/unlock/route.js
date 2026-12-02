@@ -12,6 +12,10 @@ import {
   effectiveExpiry,
   buildSessionCookieOptions,
 } from "../../../../../utility/deckSession";
+import {
+  notifyDeckOpened,
+  notifyDeckUnlockFailed,
+} from "../../../../../utility/deckNotify";
 
 export async function POST(request, { params }) {
   try {
@@ -37,8 +41,17 @@ export async function POST(request, { params }) {
 
     const role = resolveViewerRole(company);
     const passwordOk = comparePassword(password, deck.password);
+    const viewerCompany = normalizeCompany(company, role);
 
     if (!role && !passwordOk) {
+      await notifyDeckUnlockFailed({
+        token: params.token,
+        title: deck.title,
+        client: deck.client,
+        company: viewerCompany,
+        reason: "missing_company_and_password",
+      });
+
       return NextResponse.json(
         { error: "missing_company_and_password", role },
         { status: 401 }
@@ -53,22 +66,44 @@ export async function POST(request, { params }) {
     }
 
     if (!passwordOk) {
+      if (role === "client") {
+        await notifyDeckUnlockFailed({
+          token: params.token,
+          title: deck.title,
+          client: deck.client,
+          company: viewerCompany,
+          reason: "incorrect_password",
+        });
+      }
+
       return NextResponse.json(
         { error: "incorrect_password", role },
         { status: 401 }
       );
     }
 
-    const viewerCompany = normalizeCompany(company, role);
     const passwordHash = hashPassword(deck.password);
     const expiresAt = effectiveExpiry(deckExpiry);
+    const issuedAt = Math.floor(Date.now() / 1000);
     const token = await signDeckToken(
       params.token,
       passwordHash,
       role,
       viewerCompany,
-      expiresAt
+      expiresAt,
+      issuedAt
     );
+
+    if (role === "client") {
+      await notifyDeckOpened({
+        token: params.token,
+        title: deck.title,
+        client: deck.client,
+        company: viewerCompany,
+        kind: "unlock",
+        sessionIssuedAt: issuedAt,
+      });
+    }
 
     const res = NextResponse.json({ ok: true, role, company: viewerCompany });
     res.cookies.set(

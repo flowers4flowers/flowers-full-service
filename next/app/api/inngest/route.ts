@@ -2,9 +2,13 @@
 
 import { serve } from "inngest/next";
 import { inngest } from "../../../utility/inngest/client";
-import { processEmailThread } from "../../../utility/inngest/functions";
+import {
+  processEmailThread,
+  sendDeckOpenedSlack,
+  sendDeckUnlockFailedSlack,
+} from "../../../utility/inngest/functions";
 
 export const { GET, POST, PUT } = serve({
   client: inngest,
-  functions: [processEmailThread],
+  functions: [processEmailThread, sendDeckOpenedSlack, sendDeckUnlockFailedSlack],
 });
