@@ -1,9 +1,11 @@
 // next/app/(portal)/portal/[token]/page.js
 
 import { notFound } from "next/navigation";
+import { cookies } from "next/headers";
 import nextDynamic from "next/dynamic";
 import { resolveDeckAccess } from "../../../../utility/deckAccess";
 import { notifyDeckOpened } from "../../../../utility/deckNotify";
+import { getClarityRecordingUrl } from "../../../../utility/clarityRecording";
 import PasswordGate from "./PasswordGate";
 import DeckEmbed from "../../../../components/DeckEmbed";
 import DeckSessionWatcher from "../../../../components/DeckSessionWatcher";
@@ -61,6 +63,7 @@ export default async function Page({ params }) {
       company,
       kind: "return",
       sessionIssuedAt,
+      recordingUrl: getClarityRecordingUrl(cookies(), { requireFresh: true }),
     });
   }
 
@@ -74,6 +77,7 @@ export default async function Page({ params }) {
           type={meta.contentType}
           role={role}
           company={company}
+          sessionIssuedAt={sessionIssuedAt}
         />
         <DeckEmbed figmaUrl={meta.figmaUrl} />
       </DeckSessionWatcher>
@@ -90,6 +94,7 @@ export default async function Page({ params }) {
           type={meta.contentType}
           role={role}
           company={company}
+          sessionIssuedAt={sessionIssuedAt}
         />
         <DeckPdfViewer
           pdfUrl={`/portal/${params.token}/pdf-file`}

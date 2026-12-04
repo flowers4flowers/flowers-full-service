@@ -1,6 +1,7 @@
 // next/utility/deckNotify.js
 
 import { inngest } from "./inngest/client";
+import { buildClaritySessionId } from "./clarity";
 
 export const DECK_OPENED_EVENT = "deck/opened";
 export const DECK_NOTIFY_WINDOW = "30m";
@@ -23,6 +24,7 @@ export async function notifyDeckOpened({
   company,
   kind,
   sessionIssuedAt,
+  recordingUrl = null,
 }) {
   try {
     await inngest.send({
@@ -35,6 +37,14 @@ export async function notifyDeckOpened({
         kind,
         sessionIssuedAt,
         rateKey: `${token}:${sessionIssuedAt}`,
+        recordingUrl:
+          typeof recordingUrl === "string" && recordingUrl.length > 0
+            ? recordingUrl
+            : null,
+        claritySessionId:
+          typeof sessionIssuedAt === "number"
+            ? buildClaritySessionId(token, sessionIssuedAt)
+            : null,
       },
     });
   } catch (error) {

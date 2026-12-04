@@ -16,6 +16,7 @@ import {
   notifyDeckOpened,
   notifyDeckUnlockFailed,
 } from "../../../../../utility/deckNotify";
+import { getClarityRecordingUrl } from "../../../../../utility/clarityRecording";
 
 export async function POST(request, { params }) {
   try {
@@ -102,6 +103,9 @@ export async function POST(request, { params }) {
         company: viewerCompany,
         kind: "unlock",
         sessionIssuedAt: issuedAt,
+        recordingUrl: getClarityRecordingUrl(request.cookies, {
+          requireFresh: false,
+        }),
       });
     }
 

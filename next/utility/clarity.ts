@@ -6,6 +6,11 @@ declare global {
   }
 }
 
+export const CLARITY_PROJECT_ID = "vioyjktsk2";
+
+export const buildClaritySessionId = (token: string, sessionIssuedAt: number) =>
+  `${token}:${sessionIssuedAt}`;
+
 const isClarityAvailable = () =>
   typeof window !== "undefined" && typeof window.clarity === "function";
 
@@ -29,11 +34,15 @@ export const clarityEvent = (name: string) => {
   }
 };
 
-export const clarityIdentify = (customId: string, friendlyName?: string) => {
+export const clarityIdentify = (
+  customId: string,
+  friendlyName?: string,
+  customSessionId?: string
+) => {
   if (!isClarityAvailable()) return;
 
   try {
-    window.clarity!("identify", customId, undefined, undefined, friendlyName);
+    window.clarity!("identify", customId, customSessionId, undefined, friendlyName);
   } catch (error) {
     console.error("Clarity identify error:", error);
   }
