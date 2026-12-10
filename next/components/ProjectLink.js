@@ -65,15 +65,7 @@ const ProjectLink = ({ project, activeSlug, onHover }) => {
       onClick={handleProjectClick} // NEW: Add the click tracking
       className={classes}
     >
-      <p className="listing-date">{`${
-        project.startDate
-      }${
-        project.endDate && project.endDate !== project.startDate
-          ? `- ${project.endDate}`
-          : ""
-      }`}</p>
-
-      <div className="text-content mb-2 lg:mb-0">
+      <div className="text-content col-start-2 mb-2 lg:mb-0">
         <p className="listing-heading block lg:inline">
           {project.title}
         </p>

@@ -6,13 +6,6 @@ import { useState, useEffect } from "react";
 import ProjectLink from "./ProjectLink";
 import { useAppState } from "../context";
 
-const sortByDate = (a, b) => {
-  const aDate = new Date(a.endDate ? a.endDate : a.startDate);
-  const bDate = new Date(b.endDate ? b.endDate : b.startDate);
-
-  return bDate - aDate;
-};
-
 const ProjectsList = ({ projectsByClient }) => {
   const [activeSlug, setActiveSlug] = useState(null);
   const { state, dispatch } = useAppState();
@@ -55,7 +48,7 @@ const ProjectsList = ({ projectsByClient }) => {
             </h3>
 
             <div className="space-y-4 lg:space-y-6">
-              {item.projects.sort(sortByDate).map((project) => {
+              {item.projects.map((project) => {
                 return (
                   <ProjectLink
                     project={project}

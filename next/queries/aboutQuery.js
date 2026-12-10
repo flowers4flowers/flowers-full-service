@@ -32,8 +32,6 @@ export async function getAboutData() {
           title: true,
           slug: true,
           client: true,
-          startDate: `page.start_date.toDate('Y')`,
-          endDate: `page.end_date.toDate('Y')`,
           location: true,
           description: {
             query: "page.description.kirbyText",
